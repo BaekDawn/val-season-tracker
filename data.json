@@ -1,9 +1,60 @@
 {
   "seasonName": "NEXT SEASON TRACKER",
-  "updatedAt": null,
+  "updatedAt": "2026-12-26T00:57:06.763Z",
   "players": [
-    { "id": "eungeh", "name": "EUNGEH", "tag": "BABY", "startElo": null, "currentElo": null, "tier": "Unranked", "rr": 0, "history": [] },
-    { "id": "drx", "name": "중요한건안꺾인척", "tag": "22drx", "startElo": null, "currentElo": null, "tier": "Unranked", "rr": 0, "history": [] },
-    { "id": "d4wn", "name": "D4wN", "tag": "CHZZK", "startElo": null, "currentElo": null, "tier": "Unranked", "rr": 0, "history": [] }
+    {
+      "id": "eungeh",
+      "name": "EUNGEH",
+      "tag": "BABY",
+      "startElo": 1515,
+      "currentElo": 1515,
+      "tier": "Diamond 1",
+      "rr": 15,
+      "history": [
+        {
+          "date": "2026-12-26",
+          "elo": 1515,
+          "tier": "Diamond 1",
+          "rr": 15,
+          "diff": 0
+        }
+      ]
+    },
+    {
+      "id": "drx",
+      "name": "중요한건안꺾인척",
+      "tag": "22drx",
+      "startElo": 1652,
+      "currentElo": 1652,
+      "tier": "Diamond 2",
+      "rr": 52,
+      "history": [
+        {
+          "date": "2026-12-26",
+          "elo": 1652,
+          "tier": "Diamond 2",
+          "rr": 52,
+          "diff": 0
+        }
+      ]
+    },
+    {
+      "id": "d4wn",
+      "name": "D4wN",
+      "tag": "CHZZK",
+      "startElo": 1626,
+      "currentElo": 1626,
+      "tier": "Diamond 2",
+      "rr": 26,
+      "history": [
+        {
+          "date": "2026-12-26",
+          "elo": 1626,
+          "tier": "Diamond 2",
+          "rr": 26,
+          "diff": 0
+        }
+      ]
+    }
   ]
 }
