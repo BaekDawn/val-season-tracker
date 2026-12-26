@@ -1,0 +1,9 @@
+{
+  "seasonName": "NEXT SEASON TRACKER",
+  "updatedAt": null,
+  "players": [
+    { "id": "eungeh", "name": "EUNGEH", "tag": "BABY", "startElo": null, "currentElo": null, "tier": "Unranked", "rr": 0, "history": [] },
+    { "id": "drx", "name": "중요한건안꺾인척", "tag": "22drx", "startElo": null, "currentElo": null, "tier": "Unranked", "rr": 0, "history": [] },
+    { "id": "d4wn", "name": "D4wN", "tag": "CHZZK", "startElo": null, "currentElo": null, "tier": "Unranked", "rr": 0, "history": [] }
+  ]
+}
