@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>발로란트 시즌 상승폭 랭킹</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { background: #0c0e12; color: #f1f5f9; font-family: 'Pretendard', system-ui, sans-serif; }
+    .card { background: #14171f; border: 1px solid #232836; }
+    .mint { color: #00ffa3; }
+    .coral { color: #ff4655; }
+  </style>
+</head>
+<body class="min-h-screen p-5 md:p-10">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-slate-800 pb-5">
+      <div>
+        <div class="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase mint mb-2">
+          <span class="w-2 h-2 rounded-full bg-[#00ffa3] animate-pulse"></span>
+          Daily Midnight Auto-Track
+        </div>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight" id="seasonTitle">발로란트 시즌 상승폭 랭킹</h1>
+        <p class="text-sm text-slate-400 mt-1">시즌 시작 점수 대비 <span class="text-white font-medium">상승폭(ΔRR)</span> 기준 순위</p>
+      </div>
+      <div class="text-xs text-slate-400" id="updatedAt">마지막 업데이트: 불러오는 중...</div>
+    </header>
+
+    <!-- Ranking Cards -->
+    <section id="rankingGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></section>
+
+    <!-- Chart -->
+    <section class="card rounded-2xl p-5 md:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold">일별 점수 상승폭 추이 (ΔRR)</h2>
+        <span class="text-xs text-slate-400">매일 자정 자동 기록</span>
+      </div>
+      <div class="h-72">
+        <canvas id="scoreChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Recent Log Table -->
+    <section class="card rounded-2xl p-5 md:p-6 overflow-x-auto">
+      <h2 class="text-lg font-semibold mb-4">최근 자정 기록</h2>
+      <table class="w-full text-sm text-left">
+        <thead class="text-slate-400 border-b border-slate-800">
+          <tr>
+            <th class="py-2 pr-4">날짜</th>
+            <th class="py-2 pr-4">EUNGEH#BABY</th>
+            <th class="py-2 pr-4">중요한건안꺾인척#22drx</th>
+            <th class="py-2">D4wN#CHZZK</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody" class="divide-y divide-slate-800/70"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const COLORS = ["#00ffa3", "#ff4655", "#60a5fa"];
+
+    function formatDiff(val) {
+      if (val === null || val === undefined) return "-";
+      return `${val >= 0 ? "+" : ""}${val}`;
+    }
+
+    async function load() {
+      const res = await fetch("./data.json?t=" + Date.now());
+      const db = await res.json();
+
+      document.getElementById("seasonTitle").textContent = db.seasonName || "발로란트 시즌 상승폭 랭킹";
+      document.getElementById("updatedAt").textContent = db.updatedAt
+        ? "마지막 업데이트: " + new Date(db.updatedAt).toLocaleString("ko-KR")
+        : "아직 첫 기록 전입니다 (GitHub Actions를 실행해 주세요)";
+
+      const ranked = [...db.players].map((p, idx) => ({
+        ...p,
+        color: COLORS[idx % COLORS.length],
+        diff: p.currentElo !== null && p.startElo !== null ? p.currentElo - p.startElo : null,
+      })).sort((a, b) => (b.diff ?? -99999) - (a.diff ?? -99999));
+
+      // Ranking Cards
+      const grid = document.getElementById("rankingGrid");
+      grid.innerHTML = ranked.map((p, i) => {
+        const diffClass = p.diff === null ? "text-slate-400" : p.diff >= 0 ? "mint" : "coral";
+        const badge = i === 0 ? "1ST" : i === 1 ? "2ND" : "3RD";
+        return `
+          <div class="card rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-bold tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-300">${badge}</span>
+                <h3 class="text-lg font-bold mt-2">${p.name}<span class="text-slate-500 text-sm font-normal">#${p.tag}</span></h3>
+                <p class="text-sm text-slate-400">${p.tier} · ${p.rr} RR</p>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-slate-400">상승폭</div>
+                <div class="text-2xl font-extrabold ${diffClass}">${formatDiff(p.diff)}</div>
+              </div>
+            </div>
+            <div class="flex justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3">
+              <span>시작 Elo: ${p.startElo ?? "-"}</span>
+              <span>현재 Elo: ${p.currentElo ?? "-"}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Dates & Chart
+      const allDates = [...new Set(db.players.flatMap(p => p.history.map(h => h.date)))].sort();
+      const ctx = document.getElementById("scoreChart").getContext("2d");
+      new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: allDates.length ? allDates : ["기록 대기중"],
+          datasets: db.players.map((p, idx) => ({
+            label: `${p.name}#${p.tag}`,
+            data: allDates.length ? allDates.map(d => p.history.find(h => h.date === d)?.diff ?? null) : [0],
+            borderColor: COLORS[idx % COLORS.length],
+            backgroundColor: COLORS[idx % COLORS.length],
+            tension: 0.3,
+            spanGaps: true,
+          })),
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#cbd5e1" } } },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
+          },
+        },
+      });
+
+      // History Table (최신순)
+      const tbody = document.getElementById("historyBody");
+      const descDates = [...allDates].reverse();
+      tbody.innerHTML = descDates.length ? descDates.map(date => `
+        <tr>
+          <td class="py-2.5 pr-4 text-slate-300 font-medium">${date}</td>
+          ${db.players.map(p => {
+            const h = p.history.find(x => x.date === date);
+            if (!h) return `<td class="py-2.5 pr-4 text-slate-600">-</td>`;
+            const c = h.diff >= 0 ? "mint" : "coral";
+            return `<td class="py-2.5 pr-4">${h.tier} ${h.rr}RR <span class="${c} text-xs ml-1">(${formatDiff(h.diff)})</span></td>`;
+          }).join("")}
+        </tr>
+      `).join("") : `<tr><td colspan="4" class="py-6 text-center text-slate-500">아직 기록된 날짜가 없습니다.</td></tr>`;
+    }
+
+    load();
+  </script>
+</body>
+</html>
