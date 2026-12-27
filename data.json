@@ -1,15 +1,15 @@
 {
   "seasonName": "NEXT SEASON TRACKER",
-  "updatedAt": "2026-12-27T19:26:33.772Z",
+  "updatedAt": "2026-12-27T20:17:06.090Z",
   "players": [
     {
       "id": "eungeh",
       "name": "EUNGEH",
       "tag": "BABY",
       "startElo": 1515,
-      "currentElo": 1515,
+      "currentElo": 1530,
       "tier": "Diamond 1",
-      "rr": 15,
+      "rr": 30,
       "history": [
         {
           "date": "2026-12-26",
@@ -27,10 +27,10 @@
         },
         {
           "date": "2026-12-28",
-          "elo": 1515,
+          "elo": 1530,
           "tier": "Diamond 1",
-          "rr": 15,
-          "diff": 0
+          "rr": 30,
+          "diff": 15
         }
       ]
     },
