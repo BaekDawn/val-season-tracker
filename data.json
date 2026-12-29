@@ -1,6 +1,6 @@
 {
   "seasonName": "NEXT SEASON TRACKER",
-  "updatedAt": "2026-12-29T15:35:22.533Z",
+  "updatedAt": "2026-12-29T16:35:42.997Z",
   "players": [
     {
       "id": "eungeh",
@@ -53,9 +53,9 @@
       "name": "중요한건안꺾인척",
       "tag": "22drx",
       "startElo": 1652,
-      "currentElo": 1791,
+      "currentElo": 1755,
       "tier": "Diamond 3",
-      "rr": 91,
+      "rr": 55,
       "history": [
         {
           "date": "2026-12-26",
@@ -87,10 +87,10 @@
         },
         {
           "date": "2026-12-30",
-          "elo": 1791,
+          "elo": 1755,
           "tier": "Diamond 3",
-          "rr": 91,
-          "diff": 139
+          "rr": 55,
+          "diff": 103
         }
       ]
     },
