@@ -1,6 +1,6 @@
 {
   "seasonName": "NEXT SEASON TRACKER",
-  "updatedAt": "2026-12-30T14:39:31.124Z",
+  "updatedAt": "2026-12-30T15:35:49.507Z",
   "players": [
     {
       "id": "eungeh",
@@ -41,6 +41,13 @@
         },
         {
           "date": "2026-12-30",
+          "elo": 1510,
+          "tier": "Diamond 1",
+          "rr": 10,
+          "diff": -5
+        },
+        {
+          "date": "2026-12-31",
           "elo": 1510,
           "tier": "Diamond 1",
           "rr": 10,
@@ -91,6 +98,13 @@
           "tier": "Diamond 3",
           "rr": 72,
           "diff": 120
+        },
+        {
+          "date": "2026-12-31",
+          "elo": 1772,
+          "tier": "Diamond 3",
+          "rr": 72,
+          "diff": 120
         }
       ]
     },
@@ -133,6 +147,13 @@
         },
         {
           "date": "2026-12-30",
+          "elo": 1626,
+          "tier": "Diamond 2",
+          "rr": 26,
+          "diff": 0
+        },
+        {
+          "date": "2026-12-31",
           "elo": 1626,
           "tier": "Diamond 2",
           "rr": 26,
