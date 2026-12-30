@@ -1,15 +1,15 @@
 {
   "seasonName": "NEXT SEASON TRACKER",
-  "updatedAt": "2026-12-30T11:28:39.058Z",
+  "updatedAt": "2026-12-30T12:30:05.890Z",
   "players": [
     {
       "id": "eungeh",
       "name": "EUNGEH",
       "tag": "BABY",
       "startElo": 1515,
-      "currentElo": 1544,
+      "currentElo": 1526,
       "tier": "Diamond 1",
-      "rr": 44,
+      "rr": 26,
       "history": [
         {
           "date": "2026-12-26",
@@ -41,10 +41,10 @@
         },
         {
           "date": "2026-12-30",
-          "elo": 1544,
+          "elo": 1526,
           "tier": "Diamond 1",
-          "rr": 44,
-          "diff": 29
+          "rr": 26,
+          "diff": 11
         }
       ]
     },
@@ -53,9 +53,9 @@
       "name": "중요한건안꺾인척",
       "tag": "22drx",
       "startElo": 1652,
-      "currentElo": 1755,
+      "currentElo": 1793,
       "tier": "Diamond 3",
-      "rr": 55,
+      "rr": 93,
       "history": [
         {
           "date": "2026-12-26",
@@ -87,10 +87,10 @@
         },
         {
           "date": "2026-12-30",
-          "elo": 1755,
+          "elo": 1793,
           "tier": "Diamond 3",
-          "rr": 55,
-          "diff": 103
+          "rr": 93,
+          "diff": 141
         }
       ]
     },
