@@ -9,25 +9,34 @@
   <style>
     body { background: #0c0e12; color: #f1f5f9; font-family: 'Pretendard', system-ui, sans-serif; }
     .card { background: #14171f; border: 1px solid #232836; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .broadcast-bar {
+      background: linear-gradient(90deg, rgba(0, 255, 163, 0.14) 0%, rgba(20, 23, 31, 0.95) 45%, rgba(255, 70, 85, 0.12) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
   </style>
 </head>
 <body class="min-h-screen p-5 md:p-10">
   <div class="max-w-5xl mx-auto space-y-6">
     <!-- Header -->
-    <header class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-slate-800 pb-5">
+    <header class="broadcast-bar rounded-2xl p-5 md:p-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div>
-        <div class="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-[#00ffa3] mb-2">
-          <span class="w-2 h-2 rounded-full bg-[#00ffa3] animate-pulse"></span>
-          Target Tier Race
+        <div class="flex items-center gap-2 flex-wrap mb-2.5">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider uppercase px-2.5 py-1 rounded-md bg-[#00ffa3] text-[#08110d]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#08110d] animate-pulse"></span>
+            CHZZK × VAL
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-900/90 text-slate-200 border border-slate-700/80" id="seasonPeriodBadge">
+            2027.01 ~ 2027.03
+          </span>
         </div>
-        <h1 class="text-2xl md:text-3xl font-bold tracking-tight" id="seasonTitle">발로란트 목표 티어 레이스</h1>
-        <p class="text-sm text-slate-400 mt-1">
+        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight" id="seasonTitle">발로란트 목표 티어 레이스</h1>
+        <p class="text-sm text-slate-400 mt-1.5">
           <span class="text-[#00ffa3] font-semibold">1ST 초록</span> ·
           <span class="text-[#ff9f1c] font-semibold">2ND 주황</span> ·
           <span class="text-[#ff4655] font-semibold">3RD 붉은색</span>
         </p>
       </div>
-      <div class="text-xs text-slate-400" id="updatedAt">마지막 업데이트: 불러오는 중...</div>
+      <div class="text-xs text-slate-400 md:text-right" id="updatedAt">마지막 업데이트: 불러오는 중...</div>
     </header>
 
     <!-- Ranking Cards -->
@@ -178,6 +187,7 @@
       const db = await res.json();
 
       document.getElementById("seasonTitle").textContent = db.seasonName || "발로란트 목표 티어 레이스";
+      document.getElementById("seasonPeriodBadge").textContent = db.seasonPeriod || "2027 SEASON RACE";
       document.getElementById("updatedAt").textContent = db.updatedAt
         ? "마지막 업데이트: " + new Date(db.updatedAt).toLocaleString("ko-KR")
         : "아직 첫 기록 전입니다 (GitHub Actions를 실행해 주세요)";
