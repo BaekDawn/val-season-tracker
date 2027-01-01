@@ -3,7 +3,7 @@ name: Update Valorant Scores
 on:
   schedule:
     # 매일 UTC 15:00 = 한국 시간(KST) 00:00 자정
-    - cron: "*/30 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch: # 수동으로도 바로 테스트 실행 가능
 
 permissions:
