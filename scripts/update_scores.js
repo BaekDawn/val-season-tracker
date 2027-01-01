@@ -46,7 +46,6 @@ async function main() {
     try {
       const mmr = await fetchPlayerMmr(player.name, player.tag);
 
-      // 첫 기록이면 시즌 시작 점수로 저장
       if (player.startElo === null) {
         player.startElo = mmr.elo;
       }
@@ -55,24 +54,30 @@ async function main() {
       player.tier = mmr.tier;
       player.rr = mmr.rr;
 
-      // 같은 날짜 기록이 있으면 덮어쓰고, 없으면 새로 추가
+      const targetElo = typeof player.targetElo === "number" ? player.targetElo : mmr.elo;
+      const remaining = targetElo - mmr.elo;
+
       const existing = player.history.find((h) => h.date === today);
       if (existing) {
         existing.elo = mmr.elo;
         existing.tier = mmr.tier;
         existing.rr = mmr.rr;
-        existing.diff = mmr.elo - player.startElo;
+        existing.remaining = remaining;
       } else {
         player.history.push({
           date: today,
           elo: mmr.elo,
           tier: mmr.tier,
           rr: mmr.rr,
-          diff: mmr.elo - player.startElo,
+          remaining,
         });
       }
 
-      console.log(`✅ ${player.name}#${player.tag}: ${mmr.tier} (${mmr.rr} RR) | 시작대비 ${mmr.elo - player.startElo >= 0 ? "+" : ""}${mmr.elo - player.startElo}`);
+      const statusText =
+        remaining <= 0
+          ? `달성 완료 (초과 ${Math.abs(remaining)})`
+          : `목표까지 ${remaining} 남음`;
+      console.log(`✅ ${player.name}#${player.tag}: ${mmr.tier} (${mmr.rr} RR) | ${statusText}`);
     } catch (err) {
       console.error(`❌ ${player.name}#${player.tag} 오류:`, err.message);
     }
