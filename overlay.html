@@ -25,32 +25,45 @@
   <main id="rankingGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 max-w-6xl mx-auto"></main>
 
   <script>
-    const RANK_STYLES = [
-      {
-        label: "1ST",
-        badgeClass: "bg-[#00ffa3]/20 text-[#00ffa3] border border-[#00ffa3]/45",
-        textClass: "text-[#00ffa3]",
-        cardStyle: "border-color: rgba(0, 255, 163, 0.65); box-shadow: 0 0 22px rgba(0, 255, 163, 0.14);",
+    const RANK_LABELS = ["1ST", "2ND", "3RD"];
+
+    const PLAYER_THEMES = {
+      d4wn: {
+        badgeClass: "bg-[#5c7cfa]/20 text-[#5c7cfa] border border-[#5c7cfa]/50",
+        textClass: "text-[#5c7cfa]",
+        cardStyle: "border-color: rgba(92, 124, 250, 0.65); box-shadow: 0 0 22px rgba(92, 124, 250, 0.14);",
       },
-      {
-        label: "2ND",
-        badgeClass: "bg-[#ff9f1c]/20 text-[#ff9f1c] border border-[#ff9f1c]/45",
-        textClass: "text-[#ff9f1c]",
-        cardStyle: "border-color: rgba(255, 159, 28, 0.6); box-shadow: 0 0 18px rgba(255, 159, 28, 0.12);",
+      eungeh: {
+        badgeClass: "bg-[#38bdf8]/20 text-[#38bdf8] border border-[#38bdf8]/50",
+        textClass: "text-[#38bdf8]",
+        cardStyle: "border-color: rgba(56, 189, 248, 0.65); box-shadow: 0 0 22px rgba(56, 189, 248, 0.14);",
       },
-      {
-        label: "3RD",
-        badgeClass: "bg-[#ff4655]/20 text-[#ff4655] border border-[#ff4655]/50",
-        textClass: "text-[#ff4655]",
-        cardStyle: "border-color: rgba(255, 70, 85, 0.62); box-shadow: 0 0 18px rgba(255, 70, 85, 0.12);",
+      drx: {
+        badgeClass: "bg-[#a855f7]/20 text-[#a855f7] border border-[#a855f7]/50",
+        textClass: "text-[#a855f7]",
+        cardStyle: "border-color: rgba(168, 85, 247, 0.65); box-shadow: 0 0 22px rgba(168, 85, 247, 0.14);",
       },
-    ];
+    };
+
+    const DEFAULT_THEME = {
+      badgeClass: "bg-slate-700/40 text-slate-200 border border-slate-600/60",
+      textClass: "text-slate-200",
+      cardStyle: "border-color: rgba(148, 163, 184, 0.4);",
+    };
 
     const FALLBACK_NICKNAMES = {
       EUNGEH: "게임초보응애",
       "중요한건안꺾인척": "용린이",
       D4wN: "백다운",
     };
+
+    function getPlayerTheme(player) {
+      if (player.id && PLAYER_THEMES[player.id]) return PLAYER_THEMES[player.id];
+      if (player.name === "D4wN") return PLAYER_THEMES.d4wn;
+      if (player.name === "EUNGEH") return PLAYER_THEMES.eungeh;
+      if (player.name === "중요한건안꺾인척") return PLAYER_THEMES.drx;
+      return DEFAULT_THEME;
+    }
 
     function getDisplayNickname(player) {
       return (player.nickname || "").trim() || FALLBACK_NICKNAMES[player.name] || player.name;
@@ -109,29 +122,30 @@
           nickname: getDisplayNickname(p),
           remaining: getRemaining(p),
           dailyDelta: getDailyDelta(p),
+          theme: getPlayerTheme(p),
         }))
         .sort((a, b) => (a.remaining ?? 999999) - (b.remaining ?? 999999))
         .map((p, idx) => ({
           ...p,
-          rankStyle: RANK_STYLES[idx] || RANK_STYLES[2],
+          rankLabel: RANK_LABELS[idx] || `${idx + 1}TH`,
         }));
 
       const grid = document.getElementById("rankingGrid");
       grid.innerHTML = ranked.map((p) => {
-        const s = p.rankStyle;
+        const t = p.theme;
         return `
-          <div class="overlay-card rounded-xl px-4 py-3.5 flex items-center justify-between gap-3" style="${s.cardStyle}">
+          <div class="overlay-card rounded-xl px-4 py-3.5 flex items-center justify-between gap-3" style="${t.cardStyle}">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-nowrap whitespace-nowrap">
-                <span class="text-[11px] font-extrabold tracking-wider px-1.5 py-0.5 rounded shrink-0 ${s.badgeClass}">${s.label}</span>
+                <span class="text-[11px] font-extrabold tracking-wider px-1.5 py-0.5 rounded shrink-0 ${t.badgeClass}">${p.rankLabel}</span>
                 <span class="text-[11px] text-slate-300 truncate">목표 ${p.targetTier || "-"}</span>
               </div>
-              <div class="text-xl font-extrabold leading-tight truncate mt-1 ${s.textClass}">${p.nickname}</div>
+              <div class="text-xl font-extrabold leading-tight truncate mt-1 ${t.textClass}">${p.nickname}</div>
               <div class="text-[11px] text-slate-400 truncate">${p.name}#${p.tag} · ${p.tier} ${p.rr}RR</div>
             </div>
             <div class="text-right shrink-0 space-y-1">
               <div class="text-[10px] uppercase tracking-wider text-slate-400">남은 점수</div>
-              <div class="text-lg font-extrabold leading-none ${s.textClass}">${formatRemaining(p.remaining)}</div>
+              <div class="text-lg font-extrabold leading-none ${t.textClass}">${formatRemaining(p.remaining)}</div>
               <div>${renderDailyDelta(p.dailyDelta)}</div>
             </div>
           </div>
