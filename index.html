@@ -85,6 +85,25 @@
       return player.targetElo - player.currentElo;
     }
 
+    // 시작 점수 대비 목표 달성률 (0~100%)
+    function getGoalProgress(player) {
+      if (typeof player.currentElo !== "number" || typeof player.targetElo !== "number") return null;
+      if (player.currentElo >= player.targetElo) return 100;
+
+      const sortedHistory = [...(player.history || [])].sort((a, b) => a.date.localeCompare(b.date));
+      const baseElo =
+        typeof player.startElo === "number"
+          ? player.startElo
+          : (sortedHistory[0] && typeof sortedHistory[0].elo === "number" ? sortedHistory[0].elo : null);
+
+      if (typeof baseElo !== "number") return null;
+      const totalSpan = player.targetElo - baseElo;
+      if (totalSpan <= 0) return 100;
+
+      const pct = ((player.currentElo - baseElo) / totalSpan) * 100;
+      return Math.max(0, Math.min(100, Math.round(pct)));
+    }
+
     function getHistoryRemaining(player, entry) {
       if (!entry) return null;
       if (typeof entry.remaining === "number") return entry.remaining;
@@ -177,6 +196,7 @@
           ...p,
           remaining: getRemaining(p),
           dailyDelta: getDailyDelta(p),
+          goalProgress: getGoalProgress(p),
         }))
         .sort((a, b) => (a.remaining ?? 999999) - (b.remaining ?? 999999))
         .map((p, idx) => ({
@@ -194,14 +214,17 @@
               href="${chzzkHref}"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#00ffa3]/10 text-[#00ffa3] border border-[#00ffa3]/30 hover:bg-[#00ffa3]/20 transition"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#00ffa3]/10 text-[#00ffa3] border border-[#00ffa3]/30 hover:bg-[#00ffa3]/20 transition shrink-0"
             >
               <span class="w-1.5 h-1.5 rounded-full bg-[#00ffa3]"></span>
-              치지직
+              방송 보러가기
             </a>`
-          : `<span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-500 border border-slate-700/60 cursor-not-allowed">
+          : `<span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-500 border border-slate-700/60 cursor-not-allowed shrink-0">
               채널 미등록
             </span>`;
+
+        const progressWidth = p.goalProgress ?? 0;
+        const progressText = p.goalProgress !== null ? `${p.goalProgress}%` : "-";
 
         return `
           <div class="card rounded-2xl p-5 flex flex-col justify-between gap-4" style="${s.cardStyle}">
@@ -220,6 +243,21 @@
                   <div class="text-xl font-extrabold ${s.textClass}">${formatRemaining(p.remaining)}</div>
                 </div>
               </div>
+
+              <!-- 목표 달성률 진행바 -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-400">목표 달성률</span>
+                  <span class="font-semibold ${s.textClass}">${progressText}</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden">
+                  <div
+                    class="h-full rounded-full transition-all duration-300"
+                    style="width: ${progressWidth}%; background: ${s.color};"
+                  ></div>
+                </div>
+              </div>
+
               <div class="flex items-center justify-between gap-2 pt-1">
                 ${renderDailyDelta(p.dailyDelta)}
                 ${chzzkBtn}
