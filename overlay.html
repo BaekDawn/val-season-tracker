@@ -22,7 +22,7 @@
   </style>
 </head>
 <body class="p-3">
-  <main id="rankingGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 max-w-5xl mx-auto"></main>
+  <main id="rankingGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 max-w-6xl mx-auto"></main>
 
   <script>
     const RANK_STYLES = [
@@ -122,9 +122,9 @@
         return `
           <div class="overlay-card rounded-xl px-4 py-3.5 flex items-center justify-between gap-3" style="${s.cardStyle}">
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[11px] font-extrabold tracking-wider px-1.5 py-0.5 rounded ${s.badgeClass}">${s.label}</span>
-                <span class="text-[11px] text-slate-300">목표 ${p.targetTier || "-"}</span>
+              <div class="flex items-center gap-1.5 flex-nowrap whitespace-nowrap">
+                <span class="text-[11px] font-extrabold tracking-wider px-1.5 py-0.5 rounded shrink-0 ${s.badgeClass}">${s.label}</span>
+                <span class="text-[11px] text-slate-300 truncate">목표 ${p.targetTier || "-"}</span>
               </div>
               <div class="text-xl font-extrabold leading-tight truncate mt-1 ${s.textClass}">${p.nickname}</div>
               <div class="text-[11px] text-slate-400 truncate">${p.name}#${p.tag} · ${p.tier} ${p.rr}RR</div>
