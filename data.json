@@ -1,6 +1,6 @@
 {
   "seasonName": "TARGET TIER RACE",
-  "updatedAt": null,
+  "updatedAt": "2027-01-01T09:33:30.978Z",
   "players": [
     {
       "id": "eungeh",
@@ -60,7 +60,8 @@
           "elo": 1505,
           "tier": "Diamond 1",
           "rr": 5,
-          "diff": -10
+          "diff": -10,
+          "remaining": 295
         }
       ]
     },
@@ -70,7 +71,7 @@
       "tag": "22drx",
       "targetTier": "Ascendant 3",
       "targetElo": 2000,
-       "startElo": 1652,
+      "startElo": 1652,
       "currentElo": 1811,
       "tier": "Ascendant 1",
       "rr": 11,
@@ -122,7 +123,8 @@
           "elo": 1811,
           "tier": "Ascendant 1",
           "rr": 11,
-          "diff": 159
+          "diff": 159,
+          "remaining": 189
         }
       ]
     },
@@ -132,7 +134,7 @@
       "tag": "CHZZK",
       "targetTier": "Immortal 3",
       "targetElo": 2300,
-     "startElo": 1626,
+      "startElo": 1626,
       "currentElo": 1626,
       "tier": "Diamond 2",
       "rr": 26,
@@ -184,7 +186,8 @@
           "elo": 1626,
           "tier": "Diamond 2",
           "rr": 26,
-          "diff": 0
+          "diff": 0,
+          "remaining": 674
         }
       ]
     }
