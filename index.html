@@ -31,7 +31,7 @@
         </div>
         <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight" id="seasonTitle">발로란트 목표 티어 레이스</h1>
         <p class="text-sm text-slate-400 mt-1.5">
-          <span class="text-[#5c7cfa] font-semibold">● 백다운</span> ·
+          <span class="text-[#cbd5e1] font-semibold">● 백다운</span> ·
           <span class="text-[#38bdf8] font-semibold">● 게임초보응애</span> ·
           <span class="text-[#a855f7] font-semibold">● 용린이</span>
         </p>
@@ -68,10 +68,10 @@
 
     const PLAYER_THEMES = {
       d4wn: {
-        color: "#5c7cfa",
-        badgeClass: "bg-[#5c7cfa]/15 text-[#5c7cfa] border border-[#5c7cfa]/45",
-        textClass: "text-[#5c7cfa]",
-        cardStyle: "border-color: rgba(92, 124, 250, 0.55); box-shadow: 0 0 24px rgba(92, 124, 250, 0.1);",
+        color: "#cbd5e1",
+        badgeClass: "bg-[#cbd5e1]/15 text-[#cbd5e1] border border-[#cbd5e1]/40",
+        textClass: "text-[#cbd5e1]",
+        cardStyle: "border-color: rgba(203, 213, 225, 0.48); box-shadow: 0 0 22px rgba(203, 213, 225, 0.08);",
       },
       eungeh: {
         color: "#38bdf8",
@@ -342,7 +342,7 @@
           <th class="py-2 pr-4">날짜</th>
           ${ranked.map((p, i) => `
             <th class="py-2 ${i < ranked.length - 1 ? "pr-4" : ""} ${p.theme.textClass}">
-              ${p.rankLabel} · ${p.nickname}
+              ${p.rankLabel} ·${p.nickname}
             </th>
           `).join("")}
         </tr>
@@ -358,7 +358,7 @@
             const h = p.history.find(x => x.date === date);
             if (!h) return `<td class="py-2.5 ${i < ranked.length - 1 ? "pr-4" : ""} text-slate-600">-</td>`;
             const rem = getHistoryRemaining(p, h);
-            return `<td class="py-2.5 ${i < ranked.length - 1 ? "pr-4" : ""}">${h.tier} ${h.rr}RR <span class="${p.theme.textClass} text-xs font-semibold ml-1">(${formatRemaining(rem)})</span></td>`;
+            return `<td class="py-2.5 ${i < ranked.length - 1 ? "pr-4" : ""}">${h.tier}${h.rr}RR <span class="${p.theme.textClass} text-xs font-semibold ml-1">(${formatRemaining(rem)})</span></td>`;
           }).join("")}
         </tr>
       `).join("") : `<tr><td colspan="4" class="py-6 text-center text-slate-500">아직 기록된 날짜가 없습니다.</td></tr>`;
