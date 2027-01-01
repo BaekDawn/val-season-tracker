@@ -1,7 +1,7 @@
 {
   "seasonName": "TARGET TIER RACE",
   "seasonPeriod": "2027.01 ~ 2027.03",
-  "updatedAt": null,
+  "updatedAt": "2027-01-01T10:29:33.789Z",
   "players": [
     {
       "id": "eungeh",
@@ -76,7 +76,7 @@
       "chzzkUrl": "https://chzzk.naver.com/042244791150a7e8fec85f933679bbe3",
       "targetTier": "Ascendant 3",
       "targetElo": 2000,
-       "startElo": 1652,
+      "startElo": 1652,
       "currentElo": 1811,
       "tier": "Ascendant 1",
       "rr": 11,
@@ -141,7 +141,7 @@
       "chzzkUrl": "https://chzzk.naver.com/9a01107121b8fdb6503b0dd20073a458",
       "targetTier": "Immortal 3",
       "targetElo": 2300,
-       "startElo": 1626,
+      "startElo": 1626,
       "currentElo": 1626,
       "tier": "Diamond 2",
       "rr": 26,
