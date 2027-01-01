@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>발로란트 순위 오버레이</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body {
+      background: transparent !important;
+      color: #f1f5f9;
+      font-family: 'Pretendard', system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    .overlay-card {
+      background: rgba(16, 19, 27, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+  </style>
+</head>
+<body class="p-3">
+  <main id="rankingGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 max-w-5xl mx-auto"></main>
+
+  <script>
+    const RANK_STYLES = [
+      {
+        label: "1ST",
+        badgeClass: "bg-[#00ffa3]/20 text-[#00ffa3] border border-[#00ffa3]/45",
+        textClass: "text-[#00ffa3]",
+        cardStyle: "border-color: rgba(0, 255, 163, 0.65); box-shadow: 0 0 22px rgba(0, 255, 163, 0.14);",
+      },
+      {
+        label: "2ND",
+        badgeClass: "bg-[#ff9f1c]/20 text-[#ff9f1c] border border-[#ff9f1c]/45",
+        textClass: "text-[#ff9f1c]",
+        cardStyle: "border-color: rgba(255, 159, 28, 0.6); box-shadow: 0 0 18px rgba(255, 159, 28, 0.12);",
+      },
+      {
+        label: "3RD",
+        badgeClass: "bg-[#ff4655]/20 text-[#ff4655] border border-[#ff4655]/50",
+        textClass: "text-[#ff4655]",
+        cardStyle: "border-color: rgba(255, 70, 85, 0.62); box-shadow: 0 0 18px rgba(255, 70, 85, 0.12);",
+      },
+    ];
+
+    const FALLBACK_NICKNAMES = {
+      EUNGEH: "게임초보응애",
+      "중요한건안꺾인척": "용린이",
+      D4wN: "백다운",
+    };
+
+    function getDisplayNickname(player) {
+      return (player.nickname || "").trim() || FALLBACK_NICKNAMES[player.name] || player.name;
+    }
+
+    function getRemaining(player) {
+      if (player.currentElo === null || player.currentElo === undefined) return null;
+      if (typeof player.targetElo !== "number") return null;
+      return player.targetElo - player.currentElo;
+    }
+
+    function getHistoryRemaining(player, entry) {
+      if (!entry) return null;
+      if (typeof entry.remaining === "number") return entry.remaining;
+      if (typeof player.targetElo === "number" && typeof entry.elo === "number") {
+        return player.targetElo - entry.elo;
+      }
+      return null;
+    }
+
+    function getDailyDelta(player) {
+      const sorted = [...(player.history || [])].sort((a, b) => a.date.localeCompare(b.date));
+      if (sorted.length < 2) return null;
+      const prevRem = getHistoryRemaining(player, sorted[sorted.length - 2]);
+      const currRem = getHistoryRemaining(player, sorted[sorted.length - 1]);
+      if (prevRem === null || currRem === null) return null;
+      return prevRem - currRem;
+    }
+
+    function renderDailyDelta(delta) {
+      if (delta === null) {
+        return `<span class="text-[11px] text-slate-400">전일 대비 -</span>`;
+      }
+      if (delta > 0) {
+        return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-[#00ffa3]/15 text-[#00ffa3]">▲ +${delta}</span>`;
+      }
+      if (delta < 0) {
+        return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-[#ff4655]/15 text-[#ff4655]">▼ ${delta}</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800/90 text-slate-300">- 변동 없음</span>`;
+    }
+
+    function formatRemaining(val) {
+      if (val === null || val === undefined) return "-";
+      if (val <= 0) return val === 0 ? "달성!" : `+${Math.abs(val)} 초과`;
+      return `${val} 남음`;
+    }
+
+    async function load() {
+      const res = await fetch("./data.json?t=" + Date.now());
+      const db = await res.json();
+
+      const ranked = [...db.players]
+        .map((p) => ({
+          ...p,
+          nickname: getDisplayNickname(p),
+          remaining: getRemaining(p),
+          dailyDelta: getDailyDelta(p),
+        }))
+        .sort((a, b) => (a.remaining ?? 999999) - (b.remaining ?? 999999))
+        .map((p, idx) => ({
+          ...p,
+          rankStyle: RANK_STYLES[idx] || RANK_STYLES[2],
+        }));
+
+      const grid = document.getElementById("rankingGrid");
+      grid.innerHTML = ranked.map((p) => {
+        const s = p.rankStyle;
+        return `
+          <div class="overlay-card rounded-xl px-4 py-3.5 flex items-center justify-between gap-3" style="${s.cardStyle}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-extrabold tracking-wider px-1.5 py-0.5 rounded ${s.badgeClass}">${s.label}</span>
+                <span class="text-[11px] text-slate-300">목표 ${p.targetTier || "-"}</span>
+              </div>
+              <div class="text-xl font-extrabold leading-tight truncate mt-1 ${s.textClass}">${p.nickname}</div>
+              <div class="text-[11px] text-slate-400 truncate">${p.name}#${p.tag} · ${p.tier} ${p.rr}RR</div>
+            </div>
+            <div class="text-right shrink-0 space-y-1">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">남은 점수</div>
+              <div class="text-lg font-extrabold leading-none ${s.textClass}">${formatRemaining(p.remaining)}</div>
+              <div>${renderDailyDelta(p.dailyDelta)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    load();
+    setInterval(load, 60000);
+  </script>
+</body>
+</html>
