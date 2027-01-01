@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>스트리머 발로란트 점수 마라톤</title>
+  <title>발로란트 목표 티어 레이스</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -18,9 +18,9 @@
       <div>
         <div class="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-[#00ffa3] mb-2">
           <span class="w-2 h-2 rounded-full bg-[#00ffa3] animate-pulse"></span>
-          스트리머 발로란트 점수 마라톤
+          Target Tier Race
         </div>
-        <h1 class="text-2xl md:text-3xl font-bold tracking-tight" id="seasonTitle">스트리머 발로란트 점수 마라톤</h1>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight" id="seasonTitle">발로란트 목표 티어 레이스</h1>
         <p class="text-sm text-slate-400 mt-1">
           <span class="text-[#00ffa3] font-semibold">1ST 초록</span> ·
           <span class="text-[#ff9f1c] font-semibold">2ND 주황</span> ·
@@ -35,9 +35,9 @@
 
     <!-- Chart -->
     <section class="card rounded-2xl p-5 md:p-6">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-semibold">일별 목표까지 남은 점수 추이</h2>
-        <span class="text-xs text-slate-400">0 이하 = 목표 달성</span>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <h2 class="text-lg font-semibold">목표 접근 추이 (우상향 = 목표 근접)</h2>
+        <span class="text-xs text-slate-400">점선 <strong class="text-amber-300">GOAL (0)</strong> 도달 시 목표 달성</span>
       </div>
       <div class="h-72">
         <canvas id="scoreChart"></canvas>
@@ -91,11 +91,46 @@
       return `${val} 남음`;
     }
 
+    function formatAxisFromProgress(val) {
+      const num = Number(val);
+      if (Number.isNaN(num)) return "";
+      if (num === 0) return "GOAL (0)";
+      if (num > 0) return `+${num} 초과`;
+      return `${Math.abs(num)} 남음`;
+    }
+
+    // GOAL 기준선(0)을 캔버스에 직접 그려주는 플러그인
+    const goalLinePlugin = {
+      id: "goalLinePlugin",
+      afterDatasetsDraw(chart, args, pluginOptions) {
+        const { ctx, chartArea, scales } = chart;
+        if (!chartArea || !scales.y) return;
+        const yPos = scales.y.getPixelForValue(0);
+        if (yPos < chartArea.top || yPos > chartArea.bottom) return;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.7)";
+        ctx.moveTo(chartArea.left, yPos);
+        ctx.lineTo(chartArea.right, yPos);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#fde047";
+        ctx.font = "600 11px Pretendard, system-ui, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText("GOAL", chartArea.right - 6, yPos - 6);
+        ctx.restore();
+      },
+    };
+
     async function load() {
       const res = await fetch("./data.json?t=" + Date.now());
       const db = await res.json();
 
-      document.getElementById("seasonTitle").textContent = db.seasonName || "스트리머 발로란트 점수 마라톤";
+      document.getElementById("seasonTitle").textContent = db.seasonName || "발로란트 목표 티어 레이스";
       document.getElementById("updatedAt").textContent = db.updatedAt
         ? "마지막 업데이트: " + new Date(db.updatedAt).toLocaleString("ko-KR")
         : "아직 첫 기록 전입니다 (GitHub Actions를 실행해 주세요)";
@@ -139,37 +174,73 @@
         `;
       }).join("");
 
-      // Dates & Chart
+      // Dates & Chart (목표에 가까울수록 우상향: progress = -remaining)
       const allDates = [...new Set(db.players.flatMap(p => p.history.map(h => h.date)))].sort();
+      const playerDatasets = ranked.map((p) => ({
+        label: `${p.rankStyle.label} ${p.name}#${p.tag}`,
+        data: allDates.length
+          ? allDates.map(d => {
+              const h = p.history.find(x => x.date === d);
+              if (!h) return null;
+              const rem = typeof h.remaining === "number"
+                ? h.remaining
+                : (typeof p.targetElo === "number" && typeof h.elo === "number" ? p.targetElo - h.elo : null);
+              return rem === null ? null : -rem;
+            })
+          : [0],
+        borderColor: p.rankStyle.color,
+        backgroundColor: p.rankStyle.color,
+        tension: 0.3,
+        borderWidth: 2.5,
+        spanGaps: true,
+      }));
+
+      const goalDataset = {
+        label: "목표선 (GOAL)",
+        data: (allDates.length ? allDates : ["기록 대기중"]).map(() => 0),
+        borderColor: "rgba(253, 224, 71, 0.75)",
+        backgroundColor: "rgba(253, 224, 71, 0.75)",
+        borderDash: [6, 6],
+        borderWidth: 1.5,
+        pointRadius: 0,
+        tension: 0,
+      };
+
       const ctx = document.getElementById("scoreChart").getContext("2d");
       new Chart(ctx, {
         type: "line",
         data: {
           labels: allDates.length ? allDates : ["기록 대기중"],
-          datasets: ranked.map((p) => ({
-            label: `${p.rankStyle.label} ${p.name}#${p.tag}`,
-            data: allDates.length
-              ? allDates.map(d => {
-                  const h = p.history.find(x => x.date === d);
-                  if (!h) return null;
-                  if (typeof h.remaining === "number") return h.remaining;
-                  return typeof p.targetElo === "number" && typeof h.elo === "number" ? p.targetElo - h.elo : null;
-                })
-              : [0],
-            borderColor: p.rankStyle.color,
-            backgroundColor: p.rankStyle.color,
-            tension: 0.3,
-            borderWidth: 2.5,
-            spanGaps: true,
-          })),
+          datasets: [...playerDatasets, goalDataset],
         },
+        plugins: [goalLinePlugin],
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: "#cbd5e1" } } },
+          plugins: {
+            legend: { labels: { color: "#cbd5e1" } },
+            tooltip: {
+              callbacks: {
+                label(context) {
+                  if (context.dataset.label === "목표선 (GOAL)") return "목표선: 달성 기준 (0)";
+                  const val = context.parsed.y;
+                  if (val === null || val === undefined) return `${context.dataset.label}: -`;
+                  return `${context.dataset.label}: ${formatAxisFromProgress(val)}`;
+                },
+              },
+            },
+          },
           scales: {
             x: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
-            y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
+            y: {
+              ticks: {
+                color: "#94a3b8",
+                callback: (value) => formatAxisFromProgress(value),
+              },
+              grid: {
+                color: (context) => (context.tick && context.tick.value === 0 ? "rgba(253, 224, 71, 0.45)" : "#1e293b"),
+              },
+            },
           },
         },
       });
