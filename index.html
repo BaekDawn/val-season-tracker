@@ -79,29 +79,20 @@
       },
     ];
 
+    const FALLBACK_NICKNAMES = {
+      EUNGEH: "게임초보응애",
+      "중요한건안꺾인척": "용린이",
+      D4wN: "백다운",
+    };
+
+    function getDisplayNickname(player) {
+      return (player.nickname || "").trim() || FALLBACK_NICKNAMES[player.name] || player.name;
+    }
+
     function getRemaining(player) {
       if (player.currentElo === null || player.currentElo === undefined) return null;
       if (typeof player.targetElo !== "number") return null;
       return player.targetElo - player.currentElo;
-    }
-
-    // 시작 점수 대비 목표 달성률 (0~100%)
-    function getGoalProgress(player) {
-      if (typeof player.currentElo !== "number" || typeof player.targetElo !== "number") return null;
-      if (player.currentElo >= player.targetElo) return 100;
-
-      const sortedHistory = [...(player.history || [])].sort((a, b) => a.date.localeCompare(b.date));
-      const baseElo =
-        typeof player.startElo === "number"
-          ? player.startElo
-          : (sortedHistory[0] && typeof sortedHistory[0].elo === "number" ? sortedHistory[0].elo : null);
-
-      if (typeof baseElo !== "number") return null;
-      const totalSpan = player.targetElo - baseElo;
-      if (totalSpan <= 0) return 100;
-
-      const pct = ((player.currentElo - baseElo) / totalSpan) * 100;
-      return Math.max(0, Math.min(100, Math.round(pct)));
     }
 
     function getHistoryRemaining(player, entry) {
@@ -194,9 +185,9 @@
       const ranked = [...db.players]
         .map((p) => ({
           ...p,
+          nickname: getDisplayNickname(p),
           remaining: getRemaining(p),
           dailyDelta: getDailyDelta(p),
-          goalProgress: getGoalProgress(p),
         }))
         .sort((a, b) => (a.remaining ?? 999999) - (b.remaining ?? 999999))
         .map((p, idx) => ({
@@ -223,9 +214,6 @@
               채널 미등록
             </span>`;
 
-        const progressWidth = p.goalProgress ?? 0;
-        const progressText = p.goalProgress !== null ? `${p.goalProgress}%` : "-";
-
         return `
           <div class="card rounded-2xl p-5 flex flex-col justify-between gap-4" style="${s.cardStyle}">
             <div class="space-y-3">
@@ -235,8 +223,9 @@
                     <span class="text-xs font-bold tracking-wider px-2 py-0.5 rounded ${s.badgeClass}">${s.label}</span>
                     <span class="text-xs text-slate-400">목표: ${p.targetTier || "-"}</span>
                   </div>
-                  <h3 class="text-lg font-bold mt-2 ${s.textClass}">${p.name}<span class="text-slate-500 text-sm font-normal">#${p.tag}</span></h3>
-                  <p class="text-sm text-slate-300">${p.tier} · ${p.rr} RR</p>
+                  <h3 class="text-2xl font-extrabold mt-2 leading-tight ${s.textClass}">${p.nickname}</h3>
+                  <p class="text-xs text-slate-400 mt-0.5">${p.name}#${p.tag}</p>
+                  <p class="text-sm text-slate-300 mt-2">${p.tier} · ${p.rr} RR</p>
                 </div>
                 <div class="text-right">
                   <div class="text-xs text-slate-400">목표까지</div>
@@ -244,28 +233,10 @@
                 </div>
               </div>
 
-              <!-- 목표 달성률 진행바 -->
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="text-slate-400">목표 달성률</span>
-                  <span class="font-semibold ${s.textClass}">${progressText}</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden">
-                  <div
-                    class="h-full rounded-full transition-all duration-300"
-                    style="width: ${progressWidth}%; background: ${s.color};"
-                  ></div>
-                </div>
-              </div>
-
-              <div class="flex items-center justify-between gap-2 pt-1">
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
                 ${renderDailyDelta(p.dailyDelta)}
                 ${chzzkBtn}
               </div>
-            </div>
-            <div class="flex justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-3">
-              <span>목표 Elo: ${p.targetElo ?? "-"}</span>
-              <span>현재 Elo: ${p.currentElo ?? "-"}</span>
             </div>
           </div>
         `;
@@ -274,7 +245,7 @@
       // Dates & Chart
       const allDates = [...new Set(db.players.flatMap(p => p.history.map(h => h.date)))].sort();
       const playerDatasets = ranked.map((p) => ({
-        label: `${p.rankStyle.label} ${p.name}#${p.tag}`,
+        label: `${p.rankStyle.label} ${p.nickname}`,
         data: allDates.length
           ? allDates.map(d => {
               const h = p.history.find(x => x.date === d);
@@ -346,7 +317,7 @@
           <th class="py-2 pr-4">날짜</th>
           ${ranked.map((p, i) => `
             <th class="py-2 ${i < ranked.length - 1 ? "pr-4" : ""} ${p.rankStyle.textClass}">
-              ${p.rankStyle.label} · ${p.name}#${p.tag}
+              ${p.rankStyle.label} · ${p.nickname}
             </th>
           `).join("")}
         </tr>
