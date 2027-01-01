@@ -189,7 +189,7 @@
       document.getElementById("seasonTitle").textContent = db.seasonName || "발로란트 목표 티어 레이스";
       document.getElementById("seasonPeriodBadge").textContent = db.seasonPeriod || "2027 SEASON RACE";
       document.getElementById("updatedAt").textContent = db.updatedAt
-        ? "마지막 업데이트: " + new Date(db.updatedAt).toLocaleString("ko-KR")
+        ? "마지막 업데이트(30분단위 갱신): " + new Date(db.updatedAt).toLocaleString("ko-KR")
         : "아직 첫 기록 전입니다 (GitHub Actions를 실행해 주세요)";
 
       const ranked = [...db.players]
