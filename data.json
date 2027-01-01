@@ -1,7 +1,7 @@
 {
   "seasonName": "스트리머 목표 티어 달성 마라톤",
   "seasonPeriod": "S27 : 2027.01 ~ 2027.03",
-  "updatedAt": "2027-01-01T14:46:51.982Z",
+  "updatedAt": "2027-01-01T15:44:39.000Z",
   "players": [
     {
       "id": "eungeh",
@@ -64,6 +64,13 @@
           "tier": "Diamond 1",
           "rr": 5,
           "diff": -10,
+          "remaining": 295
+        },
+        {
+          "date": "2027-01-02",
+          "elo": 1505,
+          "tier": "Diamond 1",
+          "rr": 5,
           "remaining": 295
         }
       ]
@@ -130,6 +137,13 @@
           "rr": 11,
           "diff": 159,
           "remaining": 189
+        },
+        {
+          "date": "2027-01-02",
+          "elo": 1811,
+          "tier": "Ascendant 1",
+          "rr": 11,
+          "remaining": 189
         }
       ]
     },
@@ -194,6 +208,13 @@
           "tier": "Diamond 2",
           "rr": 26,
           "diff": 0,
+          "remaining": 674
+        },
+        {
+          "date": "2027-01-02",
+          "elo": 1626,
+          "tier": "Diamond 2",
+          "rr": 26,
           "remaining": 674
         }
       ]
