@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>발로란트 목표 티어 레이스</title>
+  <title>스트리머 발로란트 목표 티어 마라톤</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -29,14 +29,14 @@
             2027.01 ~ 2027.03
           </span>
         </div>
-        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight" id="seasonTitle">발로란트 목표 티어 레이스</h1>
+        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight" id="seasonTitle">스트리머 발로란트 목표 티어 마라톤</h1>
         <p class="text-sm text-slate-400 mt-1.5">
           <span class="text-[#00ffa3] font-semibold">1ST 초록</span> ·
           <span class="text-[#ff9f1c] font-semibold">2ND 주황</span> ·
           <span class="text-[#ff4655] font-semibold">3RD 붉은색</span>
         </p>
       </div>
-      <div class="text-xs text-slate-400 md:text-right" id="updatedAt">마지막 업데이트: 불러오는 중...</div>
+      <div class="text-xs text-slate-400 md:text-right" id="updatedAt">마지막 업데이트(30분단위 갱신): 불러오는 중...</div>
     </header>
 
     <!-- Ranking Cards -->
@@ -45,7 +45,7 @@
     <!-- Chart -->
     <section class="card rounded-2xl p-5 md:p-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-        <h2 class="text-lg font-semibold">목표 접근 추이 (우상향 = 목표 근접)</h2>
+        <h2 class="text-lg font-semibold">목표 달성 수치 그래프 (우상향 = 목표 달성 근접)</h2>
         <span class="text-xs text-slate-400">점선 <strong class="text-amber-300">GOAL (0)</strong> 도달 시 목표 달성</span>
       </div>
       <div class="h-72">
@@ -271,7 +271,7 @@
       }));
 
       const goalDataset = {
-        label: "목표선 (GOAL)",
+        label: "달성 목표 (GOAL)",
         data: (allDates.length ? allDates : ["기록 대기중"]).map(() => 0),
         borderColor: "rgba(253, 224, 71, 0.75)",
         backgroundColor: "rgba(253, 224, 71, 0.75)",
