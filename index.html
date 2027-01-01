@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>스트리머 발로란트 티어 마라톤</title>
+  <title>스트리머 발로란트 점수 마라톤</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -18,12 +18,12 @@
       <div>
         <div class="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-[#00ffa3] mb-2">
           <span class="w-2 h-2 rounded-full bg-[#00ffa3] animate-pulse"></span>
-          Target Tier Race
+          스트리머 발로란트 점수 마라톤
         </div>
-        <h1 class="text-2xl md:text-3xl font-bold tracking-tight" id="seasonTitle">스트리머 발로란트 티어 마라톤</h1>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight" id="seasonTitle">스트리머 발로란트 점수 마라톤</h1>
         <p class="text-sm text-slate-400 mt-1">
           <span class="text-[#00ffa3] font-semibold">1ST 초록</span> ·
-          <span class="text-[#f8fafc] font-semibold">2ND 흰색</span> ·
+          <span class="text-[#ff9f1c] font-semibold">2ND 주황</span> ·
           <span class="text-[#ff4655] font-semibold">3RD 붉은색</span>
         </p>
       </div>
@@ -65,10 +65,10 @@
       },
       {
         label: "2ND",
-        color: "#f8fafc",
-        badgeClass: "bg-white/10 text-[#f8fafc] border border-white/35",
-        textClass: "text-[#f8fafc]",
-        cardStyle: "border-color: rgba(248, 250, 252, 0.42); box-shadow: 0 0 18px rgba(248, 250, 252, 0.05);",
+        color: "#ff9f1c",
+        badgeClass: "bg-[#ff9f1c]/15 text-[#ff9f1c] border border-[#ff9f1c]/45",
+        textClass: "text-[#ff9f1c]",
+        cardStyle: "border-color: rgba(255, 159, 28, 0.52); box-shadow: 0 0 20px rgba(255, 159, 28, 0.07);",
       },
       {
         label: "3RD",
@@ -95,7 +95,7 @@
       const res = await fetch("./data.json?t=" + Date.now());
       const db = await res.json();
 
-      document.getElementById("seasonTitle").textContent = db.seasonName || "스트리머 발로란트 티어 마라톤";
+      document.getElementById("seasonTitle").textContent = db.seasonName || "스트리머 발로란트 점수 마라톤";
       document.getElementById("updatedAt").textContent = db.updatedAt
         ? "마지막 업데이트: " + new Date(db.updatedAt).toLocaleString("ko-KR")
         : "아직 첫 기록 전입니다 (GitHub Actions를 실행해 주세요)";
